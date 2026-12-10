@@ -169,6 +169,7 @@ select.input{cursor:pointer}
 
 /* modal / toast */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.modal-overlay[hidden]{display:none}
 .modal{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);max-width:720px;width:100%;padding:1.4rem;position:relative}
 .modal h2{padding-right:2rem}
 .modal-close{position:absolute;top:1rem;right:1rem;border:none;background:var(--bg);border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer}
@@ -182,13 +183,15 @@ select.input{cursor:pointer}
 .footer-in{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
 .footer-links{display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap}
 
-@media (max-width:900px){
-  .hero-grid,.translator-grid,.studio-grid{grid-template-columns:1fr}
-  .steps,.cards{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1100px){
   .mainnav{position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;padding:.6rem 1rem 1rem;border-bottom:1px solid var(--line);display:none;margin:0}
   .mainnav.open{display:flex}
   .nav-toggle{display:block}
   .top-actions .btn-ghost{display:none}
+}
+@media (max-width:900px){
+  .hero-grid,.translator-grid,.studio-grid{grid-template-columns:1fr}
+  .steps,.cards{grid-template-columns:repeat(2,1fr)}
   .two-col{grid-template-columns:1fr}
 }
 @media (max-width:560px){
