@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignTyper for FSL — Documenting Filipino Sign Language</title>
+<meta name="description" content="SignTyper is a web application for documenting signs in Filipino Sign Language (FSL): a handshape and sign inventory, HamNoSys to SiGML transcription, the SyntheSign guided editor, and an FSL translator with fingerspelling.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/" aria-label="SignTyper home">
+      <span class="brand-mark" aria-hidden="true">🤟</span>
+      <span class="brand-text"><strong>SignTyper</strong><small>for FSL</small></span>
+    </a>
+    <nav class="mainnav" id="mainNav" aria-label="Main navigation">
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/translator" data-nav="translator">Translator</a>
+      <a href="#/handshapes" data-nav="handshapes">Handshapes</a>
+      <a href="#/signs" data-nav="signs">Signs</a>
+      <a href="#/studio" data-nav="studio">SyntheSign Studio</a>
+      <a href="#/about" data-nav="about">About</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="exportBtnTop" type="button">Export data</button>
+      <button class="btn btn-primary btn-sm" id="ctaAddSign" type="button">+ New sign</button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="view">
+  <!-- ============ HOME ============ -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Filipino Sign Language · HamNoSys · SiGML</p>
+          <h1>Document every sign.<br><span>Keep FSL alive.</span></h1>
+          <p class="lede">SignTyper is a working notebook for Filipino Sign Language — an inventory of handshapes and signs, a guided HamNoSys transcriber that writes SiGML, and a translator that builds signed sentences, with fingerspelling when a word has no sign yet.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#/translator">Open the translator →</a>
+            <a class="btn btn-outline" href="#/studio">Try SyntheSign Studio</a>
+          </div>
+          <dl class="stats" id="homeStats"></dl>
+        </div>
+        <div class="hero-stage">
+          <div class="stage-card">
+            <div class="stage-head"><span class="stage-dot"></span><span id="heroStageLabel">FAMILY — two-handed, symmetric</span></div>
+            <canvas id="heroCanvas" width="640" height="420" aria-label="Animated schematic preview of the sign FAMILY"></canvas>
+            <div class="stage-foot">
+              <button class="btn btn-primary btn-sm" id="heroPlay" type="button">▶ Play sign</button>
+              <button class="btn btn-ghost btn-sm" id="heroNext" type="button">Next sign ↻</button>
+              <span class="stage-note">Schematic preview — see About for the JASigning note.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="section">
+        <h2>How a sign becomes data</h2>
+        <p class="section-sub">The same multi-media pipeline as the original SignTyper project.</p>
+        <ol class="steps">
+          <li><strong>1 · Gloss</strong><span>Give the sign a name — the word it means, e.g. <em>family</em>.</span></li>
+          <li><strong>2 · HamNoSys</strong><span>Describe the hands: handshape, finger direction, palm orientation, location, motion.</span></li>
+          <li><strong>3 · SiGML</strong><span>The description is converted to Sign Gestural Markup Language, a machine-readable form.</span></li>
+          <li><strong>4 · Performance</strong><span>SiGML drives a signing avatar. This site previews it schematically and exports the SiGML for real avatar systems.</span></li>
+        </ol>
+      </section>
+
+      <section class="section">
+        <h2>What you can do here</h2>
+        <div class="cards">
+          <a class="card" href="#/translator"><span class="card-ic">💬</span><h3>FSL Translator</h3><p>Search the lexicon, build a sentence sign by sign, play it back — and spell out any word letter by letter.</p></a>
+          <a class="card" href="#/handshapes"><span class="card-ic">✋</span><h3>Handshape inventory</h3><p>Every documented FSL handshape with its bends, thumb position and generated SiGML. Add your own.</p></a>
+          <a class="card" href="#/signs"><span class="card-ic">📖</span><h3>Sign inventory</h3><p>The FSL lexicon: hand configuration, location, constellation and motion for each sign.</p></a>
+          <a class="card" href="#/studio"><span class="card-ic">✍️</span><h3>SyntheSign Studio</h3><p>Guided HamNoSys input — pick the handshape, orientation and location, watch the SiGML write itself, save the sign.</p></a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Fingerspelling alphabet — documented so far</h2>
+        <p class="section-sub">Letters with a documented handshape in the inventory play from that handshape. Letters not yet documented are marked, never invented.</p>
+        <div class="alphabet" id="alphabetStrip"></div>
+      </section>
+
+      <section class="section">
+        <h2>From the inventory</h2>
+        <div class="cards" id="homePreview"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ TRANSLATOR ============ -->
+  <section class="view" id="view-translator">
+    <div class="wrap page-head">
+      <h1>FSL Translator</h1>
+      <p class="lede">Search for a sign, add it to your sentence, and play the sentence back. If a word has no sign, spell it out letter by letter.</p>
+    </div>
+    <div class="wrap translator-grid">
+      <div class="stage-card">
+        <div class="stage-head"><span class="stage-dot"></span><span id="stageLabel">Ready — search for a sign to begin</span></div>
+        <canvas id="stageCanvas" width="640" height="420" aria-label="Signing preview stage"></canvas>
+        <div class="stage-foot">
+          <button class="btn btn-primary btn-sm" id="playSentenceBtn" type="button">▶ Play sentence</button>
+          <button class="btn btn-ghost btn-sm" id="backspaceBtn" type="button">⌫ Backspace</button>
+          <button class="btn btn-ghost btn-sm" id="clearSentenceBtn" type="button">Reset</button>
+        </div>
+        <div class="sigml-box">
+          <div class="sigml-head"><strong>Sentence SiGML</strong>
+            <span><button class="btn btn-ghost btn-xs" id="copySigmlBtn" type="button">Copy</button>
+            <button class="btn btn-ghost btn-xs" id="downloadSigmlBtn" type="button">Download .sigml</button></span>
+          </div>
+          <pre id="sentenceSigml" class="sigml-pre">&lt;sigml&gt;&lt;/sigml&gt;</pre>
+        </div>
+      </div>
+      <div class="panel">
+        <label class="field-label" for="translatorSearch">Search the lexicon</label>
+        <input id="translatorSearch" class="input" type="text" placeholder="Type a word, e.g. family, friend…" autocomplete="off">
+        <p class="hint">Results appear as you type. Tap <strong>Use this sign</strong> to add it to the sentence.</p>
+        <div id="translatorResults" class="results"></div>
+        <h3 class="panel-h">Your sentence</h3>
+        <div id="sentenceChips" class="chips"><span class="muted">No signs yet.</span></div>
+        <div id="spelloutBox" class="spellout" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HANDSHAPES ============ -->
+  <section class="view" id="view-handshapes">
+    <div class="wrap page-head">
+      <h1>FSL Handshape Inventory</h1>
+      <p class="lede">The building blocks of every sign — base shape, thumb position, special fingers, main bend and individual finger bends, each with its generated SiGML.</p>
+    </div>
+    <div class="wrap toolbar">
+      <input id="hsSearch" class="input" type="search" placeholder="Search handshapes…" aria-label="Search handshapes">
+      <select id="hsFilter" class="input" aria-label="Filter by base handshape">
+        <option value="">All base handshapes</option>
+        <option value="fist">fist</option>
+        <option value="pinch12open">pinch12open</option>
+        <option value="cee12open">cee12open</option>
+        <option value="finger2345">finger2345</option>
+      </select>
+      <button class="btn btn-primary" id="addHandshapeBtn" type="button">+ Add handshape</button>
+      <button class="btn btn-ghost" id="exportBtnHs" type="button">Export</button>
+      <button class="btn btn-ghost" id="importBtnHs" type="button">Import</button>
+      <button class="btn btn-ghost" id="resetBtnHs" type="button">Reset to original</button>
+      <input type="file" id="importFileHs" accept="application/json,.json" hidden>
+    </div>
+    <div class="wrap"><div class="grid" id="hsGrid"></div></div>
+  </section>
+
+  <!-- ============ SIGNS ============ -->
+  <section class="view" id="view-signs">
+    <div class="wrap page-head">
+      <h1>FSL Sign Inventory</h1>
+      <p class="lede">The lexicon. Each sign records its hand configuration, location, hand constellation and motion — and the SiGML that performs it.</p>
+    </div>
+    <div class="wrap toolbar">
+      <input id="signSearch" class="input" type="search" placeholder="Search signs…" aria-label="Search signs">
+      <select id="signFilter" class="input" aria-label="Filter signs">
+        <option value="">All signs</option>
+        <option value="two">Two-handed</option>
+        <option value="one">One-handed</option>
+      </select>
+      <button class="btn btn-primary" id="addSignBtn" type="button">+ Add sign</button>
+      <button class="btn btn-ghost" id="exportBtnSigns" type="button">Export</button>
+      <button class="btn btn-ghost" id="importBtnSigns" type="button">Import</button>
+      <button class="btn btn-ghost" id="resetBtnSigns" type="button">Reset to original</button>
+      <input type="file" id="importFileSigns" accept="application/json,.json" hidden>
+    </div>
+    <div class="wrap"><div class="grid" id="signGrid"></div></div>
+  </section>
+
+  <!-- ============ STUDIO ============ -->
+  <section class="view" id="view-studio">
+    <div class="wrap page-head">
+      <h1>SyntheSign Studio</h1>
+      <p class="lede">Guided HamNoSys input. Describe the sign step by step — the SiGML writes itself as you go, and you can save the finished sign straight into the inventory.</p>
+    </div>
+    <div class="wrap studio-grid">
+      <form id="studioForm" class="panel studio-form" autocomplete="off">
+        <div class="form-step"><span class="step-n">1</span><div>
+          <label class="field-label" for="stName">Sign name (gloss)</label>
+          <input id="stName" class="input" type="text" placeholder="e.g. hello" required>
+          <label class="field-label" for="stDesc">Description</label>
+          <input id="stDesc" class="input" type="text" placeholder="What does this sign mean? (optional)">
+        </div></div>
+        <div class="form-step"><span class="step-n">2</span><div>
+          <label class="field-label">Hands</label>
+          <div class="seg" id="stTwoHanded">
+            <button type="button" data-v="false" class="seg-btn active">One-handed</button>
+            <button type="button" data-v="true" class="seg-btn">Two-handed</button>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label" for="stRightHs">Right handshape</label><select id="stRightHs" class="input"></select></div>
+            <div id="stLeftWrap" hidden><label class="field-label" for="stLeftHs">Left handshape</label><select id="stLeftHs" class="input"></select></div>
+          </div>
+          <div class="two-col">
+            <div><label class="field-label" for="stExtfidir">Right finger direction</label><select id="stExtfidir" class="input"></select></div>
+            <div><label class="field-label" for="stPalmor">Right palm orientation</label><select id="stPalmor" class="input"></select></div>
+          </div>
+          <div class="two-col" id="stLeftOriWrap" hidden>
+            <div><label class="field-label" for="stLExtfidir">Left finger direction</label><select id="stLExtfidir" class="input"></select></div>
+            <div><label class="field-label" for="stLPalmor">Left palm orientation</label><select id="stLPalmor" class="input"></select></div>
+          </div>
+        </div></div>
+        <div class="form-step"><span class="step-n">3</span><div>
+          <label class="field-label">Location</label>
+          <div class="seg" id="stLocType">
+            <button type="button" data-v="split" class="seg-btn active">Split location</button>
+            <button type="button" data-v="relative" class="seg-btn">Hand constellation</button>
+          </div>
+          <div id="stSplitLoc">
+            <div class="two-col">
+              <div><label class="field-label" for="stBodyPart">Body location</label><select id="stBodyPart" class="input"></select></div>
+              <div><label class="field-label" for="stSide">Side</label><select id="stSide" class="input"></select></div>
+            </div>
+            <label class="field-label" for="stContact">Contact / proximity</label>
+            <select id="stContact" class="input"></select>
+          </div>
+          <div id="stConstLoc" hidden>
+            <div class="two-col">
+              <div><label class="field-label" for="stConstContact">Constellation contact</label><select id="stConstContact" class="input"></select></div>
+              <div><label class="field-label" for="stConstPart">Contact part (hand)</label><select id="stConstPart" class="input"></select></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="form-step"><span class="step-n">4</span><div>
+          <label class="field-label" for="stMotion">Motion (optional)</label>
+          <select id="stMotion" class="input">
+            <option value="">No motion recorded</option>
+            <option value="tofroto">Repeat to-and-fro</option>
+            <option value="circular">Circular motion</option>
+            <option value="straight">Straight / directed motion</option>
+          </select>
+          <label class="field-label" for="stMotionNote">Motion note</label>
+          <input id="stMotionNote" class="input" type="text" placeholder="e.g. change posture / circular motion">
+        </div></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save sign to inventory</button>
+          <button class="btn btn-ghost" id="studioReset" type="button">Clear form</button>
+        </div>
+      </form>
+      <div>
+        <div class="stage-card">
+          <div class="stage-head"><span class="stage-dot"></span><span id="studioStageLabel">Live preview</span></div>
+          <canvas id="studioCanvas" width="640" height="360" aria-label="Live preview of the sign being built"></canvas>
+          <div class="stage-foot"><button class="btn btn-primary btn-sm" id="studioPlay" type="button">▶ Play</button><span class="stage-note">Schematic preview of the current configuration.</span></div>
+        </div>
+        <div class="sigml-box">
+          <div class="sigml-head"><strong>Generated SiGML</strong>
+            <span><button class="btn btn-ghost btn-xs" id="studioCopySigml" type="button">Copy</button></span>
+          </div>
+          <pre id="studioSigml" class="sigml-pre"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="view" id="view-about">
+    <div class="wrap page-head">
+      <h1>About SignTyper</h1>
+      <p class="lede">A web application for documenting signs in Filipino Sign Language, rebuilt as a modern site from the original open project.</p>
+    </div>
+    <div class="wrap narrow">
+      <h2>The project</h2>
+      <p>SignTyper documents FSL signs with a multi-media approach: alongside the <strong>sign gloss</strong> (the word a sign means), it uses the <strong>Hamburg Notation System (HamNoSys)</strong> to describe each sign — handshape, orientation, location and movement. HamNoSys transcriptions are converted into <strong>Sign Gestural Markup Language (SiGML)</strong>, which can drive a virtual signing avatar. The original project calls this tool <strong>SyntheSign</strong>, and its guided HamNoSys input works for any sign language, not just FSL.</p>
+      <h2>What is preserved from the original</h2>
+      <ul class="tight">
+        <li>The full handshape inventory from the original database — 11 handshapes with their bend values, thumb positions and generated SiGML.</li>
+        <li>The full sign inventory — <em>family</em> and <em>friend</em> — with hand configuration, location, constellation and motion data intact.</li>
+        <li>The translator's behaviour: search by name, build a sentence, and spell out unknown words letter by letter.</li>
+        <li>The SiGML generation rules from the original code, ported faithfully (handconfig attributes, bend values, split hand configuration and hand constellation).</li>
+      </ul>
+      <h2>What changed, and why</h2>
+      <ul class="tight">
+        <li><strong>Modern rebuild, no server needed.</strong> The original is a 2020 Django 3.0 app (Python 3.7, MySQL-only fields, Heroku-era deployment) that no longer runs as-is. This version keeps every feature working entirely in the browser, so it deploys anywhere and works offline once loaded.</li>
+        <li><strong>Your entries stay in your browser.</strong> Additions and edits are saved in this browser's local storage. Export them as JSON to back up or share; import merges them back. Nothing is uploaded to a server.</li>
+        <li><strong>The avatar is a schematic preview.</strong> The original played signs through the JASigning / CWASA avatar, which loaded its files from <code>jennieablog.github.io/js/</code> — that host now returns 404, so the legacy avatar cannot run. This site draws an honest schematic preview from the same SiGML (handshape, bends, orientation, motion steps) and exports the SiGML so it can still be played in a working JASigning setup.</li>
+        <li><strong>Nothing is invented.</strong> Letters and signs with no documented handshape are shown as undocumented, not filled in with guesses.</li>
+      </ul>
+      <h2>Credits</h2>
+      <p>Original project: <a href="https://github.com/jennieablog/signtyper" target="_blank" rel="noopener">github.com/jennieablog/signtyper</a> — Jennie Ablog. HamNoSys is the Hamburg Notation System for sign languages; SiGML is Sign Gestural Markup Language; JASigning is the virtual signing system from the University of East Anglia. Rebuilt and redesigned by BGB×TECH.</p>
+      <p><a class="btn btn-outline" href="https://github.com/jennieablog/signtyper" target="_blank" rel="noopener">View the original on GitHub →</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div><strong>SignTyper for FSL</strong><span class="muted"> · Documenting Filipino Sign Language — HamNoSys → SiGML → avatar</span></div>
+    <div class="footer-links">
+      <a href="#/about">About &amp; credits</a>
+      <a href="https://github.com/jennieablog/signtyper" target="_blank" rel="noopener">Original repo</a>
+      <button class="linklike" id="exportBtnFoot" type="button">Export data (JSON)</button>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+</div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<input type="file" id="importFileGlobal" accept="application/json,.json" hidden>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
